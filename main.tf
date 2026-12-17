@@ -1,7 +1,8 @@
 data "aws_caller_identity" "current" {}
 
 # The enabler is authoritative for the account and Region: it turns on the listed scan types and turns off the others
-# it knows, and its destroy turns Inspector off. docs/architecture.md says what each of these changes.
+# it knows, and its destroy turns off all of those. It doesn't know machine image scanning. docs/architecture.md says
+# what each of these changes.
 resource "aws_inspector2_enabler" "main" {
   account_ids    = [data.aws_caller_identity.current.account_id]
   resource_types = local.resource_types

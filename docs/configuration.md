@@ -1,7 +1,7 @@
 # Configuration
 
 The module manages Inspector's scan types in the account and Region of its provider. Each input turns one scan type on
-with `true` and off with `false`. None can be `null`.
+with `true` and off with `false`. An input set to `null` takes its default.
 
 | Input | Default | Inspector's scan type |
 |-------|---------|-----------------------|
@@ -64,7 +64,8 @@ Whether Inspector scans the functions' own code for code vulnerabilities ([Lambd
 
 - It needs `enable_lambda_scanning = true`.
 - It isn't available in every Region ([Region-specific feature availability][insp-regions]).
-- Its findings can show snippets of the functions' code ([Lambda code scanning][insp-lambda-code]).
+- Its findings can show snippets of the functions' code ([Lambda code scanning][insp-lambda-code]). You can have them
+  encrypted with [your own KMS key](#kms-key-for-lambda-code-snippets).
 
 ## What fails at plan
 
@@ -97,11 +98,15 @@ inputs.
 
 ## Settings outside Terraform
 
-hashicorp/aws has no resource for the settings below: Inspector's `UpdateConfiguration` and
-`UpdateEc2DeepInspectionConfiguration` set them ([UpdateConfiguration][api-update-configuration],
-[UpdateEc2DeepInspectionConfiguration][api-update-deep]). The module doesn't set them, and doesn't notice when they
-change. The values below are what Inspector gave InfraHouse's test account when the module's test first turned it on
-there (observed on 2026-12-17, in us-east-1). The test logs them after each apply.
+hashicorp/aws has no resource for the settings below. Inspector's API sets them
+([UpdateConfiguration][api-update-configuration], [UpdateEc2DeepInspectionConfiguration][api-update-deep],
+[UpdateEncryptionKey][api-update-encryption-key]). The module doesn't set them, and doesn't notice when they change. The
+observed values are what Inspector gave InfraHouse's test account when the module's test first turned it on there
+(observed on 2026-12-17, in us-east-1). The test logs them after each apply. It doesn't read the KMS key.
+
+AWS says that turning Inspector off deletes the account's scan settings, with the filters and the suppression rules
+([Deactivating Amazon Inspector][insp-off]). After a destroy and a new apply, and after the enabler was replaced, check
+these settings again.
 
 Read the current values in a Region:
 
@@ -158,6 +163,18 @@ aws inspector2 update-configuration --region us-west-2 --ecr-configuration \
   rescanDuration=DAYS_30,pullDateRescanDuration=DAYS_30,pullDateRescanMode=LAST_IN_USE_AT
 ```
 
+### KMS key for Lambda code snippets
+
+Lambda code scanning extracts snippets of the code it finds a vulnerability in. AWS says an AWS owned key encrypts them
+by default, and that you can use a customer managed key instead, whose policy must allow it
+([Encryption at rest for code in your findings][insp-encryption]). The module's test doesn't read this setting. To use
+your own key:
+
+```bash
+aws inspector2 update-encryption-key --region us-west-2 --scan-type CODE --resource-type AWS_LAMBDA_FUNCTION \
+  --kms-key-id arn:aws:kms:us-west-2:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab
+```
+
 ### Machine image scan configuration
 
 Observed: images created or last launched within 14 days (`DAYS_14`), scan mode `SCAN_ALL`, with copied images and
@@ -183,5 +200,8 @@ aws inspector2 update-configuration --region us-west-2 --ami-configuration \
 [insp-lambda-code]: https://docs.aws.amazon.com/inspector/latest/user/scanning_resources_lambda_code.html
 [insp-regions]: https://docs.aws.amazon.com/inspector/latest/user/inspector_regions.html#ins-regional-feature-availability
 [insp-ami-configuration]: https://docs.aws.amazon.com/inspector/latest/user/machine-image-scan-configuration.html
+[insp-off]: https://docs.aws.amazon.com/inspector/latest/user/deactivating-best-practices.html
+[insp-encryption]: https://docs.aws.amazon.com/inspector/latest/user/encryption-rest.html#encryption-code-snippets
+[api-update-encryption-key]: https://docs.aws.amazon.com/inspector/v2/APIReference/API_UpdateEncryptionKey.html
 [api-update-configuration]: https://docs.aws.amazon.com/inspector/v2/APIReference/API_UpdateConfiguration.html
 [api-update-deep]: https://docs.aws.amazon.com/inspector/v2/APIReference/API_UpdateEc2DeepInspectionConfiguration.html

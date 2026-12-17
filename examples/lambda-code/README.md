@@ -15,7 +15,8 @@ It creates one resource, Inspector's enabler (`module.inspector.aws_inspector2_e
 - Lambda standard scanning (`LAMBDA`). Inspector adds a CloudTrail service-linked channel
   ([Scanning Lambda functions][insp-lambda]).
 - Lambda code scanning (`LAMBDA_CODE`). Inspector scans the functions' own code. Its findings can show snippets of that
-  code, which AWS says can include hardcoded credentials ([Lambda code scanning][insp-lambda-code]).
+  code, which AWS says can include hardcoded credentials ([Lambda code scanning][insp-lambda-code]). You can have the
+  snippets encrypted with your own KMS key ([Configuration][kms-key]).
 
 It turns Code Security off, even if it was turned on outside Terraform.
 
@@ -57,9 +58,13 @@ aws inspector2 batch-get-account-status --region us-west-2
 terraform destroy
 ```
 
-This turns Inspector off in the Region, and the private ECR registry goes back to basic scanning. You lose access to the
-findings Inspector produced there ([Deactivating a scan type][insp-deactivate]). To keep a record, export them first
+This turns Inspector off in the Region, and the private ECR registry goes back to basic scanning. AWS says that turning
+Inspector off deletes its findings, scan settings, filters and suppression rules there
+([Deactivating Amazon Inspector][insp-off]). To keep a record of the findings, export them first
 ([Exporting findings reports][insp-export]).
+
+If machine image scanning is on, turn it off first: hashicorp/aws can't, and the destroy times out while it is on
+([Troubleshooting][ami-destroy]).
 
 ## Outputs
 
@@ -70,10 +75,12 @@ findings Inspector produced there ([Deactivating a scan type][insp-deactivate]).
 
 [insp-regions]: https://docs.aws.amazon.com/inspector/latest/user/inspector_regions.html#ins-regional-feature-availability
 [insp-activate]: https://docs.aws.amazon.com/inspector/latest/user/activate-scans.html
-[insp-deactivate]: https://docs.aws.amazon.com/inspector/latest/user/deactivate-scans.html
+[insp-off]: https://docs.aws.amazon.com/inspector/latest/user/deactivating-best-practices.html
 [insp-ec2]: https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html
 [insp-lambda]: https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html
 [insp-lambda-code]: https://docs.aws.amazon.com/inspector/latest/user/scanning_resources_lambda_code.html
+[kms-key]: https://infrahouse.github.io/terraform-aws-inspector-configuration/configuration/#kms-key-for-lambda-code-snippets
 [insp-export]: https://docs.aws.amazon.com/inspector/latest/user/findings-managing-exporting-reports.html
 [prerequisites]: https://infrahouse.github.io/terraform-aws-inspector-configuration/getting-started/#prerequisites
+[ami-destroy]: https://infrahouse.github.io/terraform-aws-inspector-configuration/troubleshooting/#a-destroy-times-out-while-machine-image-scanning-is-on
 [already-on]: https://infrahouse.github.io/terraform-aws-inspector-configuration/getting-started/#an-account-where-inspector-is-already-on

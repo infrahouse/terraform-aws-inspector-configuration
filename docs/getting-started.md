@@ -105,8 +105,9 @@ aws ecr get-registry-scanning-configuration --region us-west-2
 Import the enabler, and the first apply updates it in place. Don't let Terraform create it: if a scan type that the
 module doesn't enable is on, hashicorp/aws turns that type off, then waits for the whole account to be off. The account
 stays on, so the apply fails after 5 minutes and the enabler is marked tainted. The next apply would replace it, which
-turns Inspector off in the Region and on again. InfraHouse saw the failure and the planned replacement in its test
-account with hashicorp/aws 6.75.0 (observed on 2026-12-17). It is
+turns Inspector off in the Region and on again, with
+[what that deletes](architecture.md#the-module-is-authoritative). InfraHouse saw the failure and the planned
+replacement in its test account with hashicorp/aws 6.75.0 (observed on 2026-12-17). It is
 [hashicorp/terraform-provider-aws#50430][provider-50430], open on that date.
 
 1. List the scan types that are on:
@@ -117,7 +118,8 @@ account with hashicorp/aws 6.75.0 (observed on 2026-12-17). It is
 
 2. Decide which of them stay on, and set the inputs accordingly. The apply turns the others off, and you lose access to
    their findings ([Deactivating a scan type][insp-deactivate]). To keep a record, export them first
-   ([Exporting findings reports][insp-export]).
+   ([Exporting findings reports][insp-export]). Machine image scanning (`ami`) is the exception: the module
+   [leaves it as it is](architecture.md#the-module-is-authoritative), and it has no place in the import ID below.
 
 3. Add an `import` block to the root. Its ID is the account's ID, a hyphen, and the scan types that are on, sorted and
    joined with colons:

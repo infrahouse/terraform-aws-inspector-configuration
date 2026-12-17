@@ -51,9 +51,13 @@ aws inspector2 batch-get-account-status --region us-west-2
 terraform destroy
 ```
 
-This turns Inspector off in the Region, and the private ECR registry goes back to basic scanning. You lose access to the
-findings Inspector produced there ([Deactivating a scan type][insp-deactivate]). To keep a record, export them first
+This turns Inspector off in the Region, and the private ECR registry goes back to basic scanning. AWS says that turning
+Inspector off deletes its findings, scan settings, filters and suppression rules there
+([Deactivating Amazon Inspector][insp-off]). To keep a record of the findings, export them first
 ([Exporting findings reports][insp-export]).
+
+If machine image scanning is on, turn it off first: hashicorp/aws can't, and the destroy times out while it is on
+([Troubleshooting][ami-destroy]).
 
 ## Outputs
 
@@ -63,9 +67,10 @@ findings Inspector produced there ([Deactivating a scan type][insp-deactivate]).
 | `resource_types` | The scan types the module enables |
 
 [insp-activate]: https://docs.aws.amazon.com/inspector/latest/user/activate-scans.html
-[insp-deactivate]: https://docs.aws.amazon.com/inspector/latest/user/deactivate-scans.html
+[insp-off]: https://docs.aws.amazon.com/inspector/latest/user/deactivating-best-practices.html
 [insp-ec2]: https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html
 [insp-lambda]: https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html
 [insp-export]: https://docs.aws.amazon.com/inspector/latest/user/findings-managing-exporting-reports.html
 [prerequisites]: https://infrahouse.github.io/terraform-aws-inspector-configuration/getting-started/#prerequisites
+[ami-destroy]: https://infrahouse.github.io/terraform-aws-inspector-configuration/troubleshooting/#a-destroy-times-out-while-machine-image-scanning-is-on
 [already-on]: https://infrahouse.github.io/terraform-aws-inspector-configuration/getting-started/#an-account-where-inspector-is-already-on

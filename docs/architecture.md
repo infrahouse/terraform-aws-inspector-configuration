@@ -31,8 +31,9 @@ The enabler holds the whole list of scan types, and hashicorp/aws makes the acco
 - **On a plan,** it reads which scan types are on. One that was turned on or off outside Terraform shows as a change,
   and the next apply undoes it.
 - **On a destroy,** it disables every scan type it knows that is on, whoever turned it on, and waits until Inspector is
-  off in the account. Inspector is off in the Region once every scan type is off
-  ([Deactivating Amazon Inspector][insp-off]).
+  off in the account. Inspector is off in the Region once every scan type is off. AWS says that Inspector then deletes
+  the account's findings and all of its scan settings, with the filters and the suppression rules
+  ([Deactivating Amazon Inspector][insp-off]). Replacing the enabler does the same: it is a destroy, then a create.
 
 In an account where Inspector is already on, import the enabler before the first apply: creating it there can fail
 ([An account where Inspector is already on](getting-started.md#an-account-where-inspector-is-already-on)).
@@ -102,6 +103,8 @@ vulnerabilities, for the functions invoked or updated in the last 90 days
 
 ## What stays after a destroy
 
+- **Enhanced EC2 Scanning.** In the module's test, Inspector reported it activated at the same time after each apply, so
+  the destroys in between didn't reset it (observed on 2026-12-17).
 - **Inspector's service-linked roles.** Inspector creates them when it is first turned on, and doesn't delete them when
   it is turned off ([Using service-linked roles][insp-slr]).
 - **The ECR registry's rule.** In the module's test, the registry's scan type was `BASIC` again after a destroy, and its

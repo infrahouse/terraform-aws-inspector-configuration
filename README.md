@@ -13,12 +13,19 @@ Amazon Inspector in one AWS account and Region, with an input for each scan type
 The module turns on Amazon Inspector's scanning of EC2 instances, ECR container images and Lambda functions in the
 account and Region of your AWS provider. Each scan type has an input. Lambda code scanning is off unless you ask for it.
 
+It is for an AWS account that manages its own Inspector, with no delegated administrator and no AWS Organizations
+policy. The account's owner turns Inspector on from their own Terraform, and the documentation says what that changes
+in the account.
+
 The module is authoritative. Know this before the first apply:
 
 - An apply enables the scan types whose inputs are `true` and turns off the others, including any that someone turned
   on outside Terraform. It also turns off Inspector Code Security, which has no input here.
-- A destroy turns Inspector off in the Region. AWS says you lose access to the findings of a scan type that is turned
-  off ([Deactivating a scan type][insp-deactivate]).
+- A destroy turns Inspector off in the Region. AWS says that this deletes Inspector's findings, scan settings, filters
+  and suppression rules there ([Deactivating Amazon Inspector][insp-off]).
+- Machine image scanning is the exception to both: hashicorp/aws can't set it, so an apply leaves it as it is
+  ([Architecture][architecture]). While it is on, a destroy times out, and Inspector stays on for machine images
+  ([Troubleshooting][troubleshooting]).
 - If Inspector is already on in the account and Region, import it before the first apply
   ([An account where Inspector is already on][already-on]).
 
@@ -91,8 +98,11 @@ through the first deployment, and [examples/basic](examples/basic) is a complete
 
 hashicorp/aws has no resource for the settings below, so the module doesn't set them. Inspector gave each the value
 shown when the module's test first turned it on in InfraHouse's test account (observed on 2026-12-17, in us-east-1).
-Each command changes the setting in one Region. `aws inspector2 get-configuration` and
-`aws inspector2 get-ec2-deep-inspection-configuration` show the current values.
+The test doesn't read the last one, the KMS key. Each command changes the setting in one Region.
+`aws inspector2 get-configuration` and `aws inspector2 get-ec2-deep-inspection-configuration` show the current values.
+
+AWS says that turning Inspector off deletes its scan settings ([Deactivating Amazon Inspector][insp-off]). After a
+destroy and a new apply, check these settings again.
 
 - **EC2 scan mode:** `EC2_HYBRID`. Inspector also scans instances that Systems Manager doesn't manage, from EBS
   snapshots. To scan only managed instances ([Managing scan mode][insp-scan-mode]):
@@ -121,6 +131,14 @@ Each command changes the setting in one Region. `aws inspector2 get-configuratio
 
     ```bash
     aws inspector2 update-configuration --ec2-configuration scanMode=EC2_HYBRID,activateVMScanner=true
+    ```
+
+- **KMS key for Lambda code snippets:** AWS says an AWS owned key encrypts the snippets of code that Lambda code
+  scanning extracts. To use your own key, whose policy must allow it ([Encryption at rest for code][insp-encryption]):
+
+    ```bash
+    aws inspector2 update-encryption-key --scan-type CODE --resource-type AWS_LAMBDA_FUNCTION \
+      --kms-key-id arn:aws:kms:us-west-2:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab
     ```
 
 [Configuration][configuration] has the details, and the machine image scan configuration, which applies only to a scan
@@ -210,6 +228,7 @@ This module is licensed under the Apache License 2.0: see [LICENSE](LICENSE).
 [changelog]: https://infrahouse.github.io/terraform-aws-inspector-configuration/changelog/
 [insp-activate]: https://docs.aws.amazon.com/inspector/latest/user/activate-scans.html
 [insp-deactivate]: https://docs.aws.amazon.com/inspector/latest/user/deactivate-scans.html
+[insp-off]: https://docs.aws.amazon.com/inspector/latest/user/deactivating-best-practices.html
 [insp-multi]: https://docs.aws.amazon.com/inspector/latest/user/managing-multiple-accounts.html
 [insp-failed-account]: https://docs.aws.amazon.com/inspector/v2/APIReference/API_FailedAccount.html
 [insp-regions]: https://docs.aws.amazon.com/inspector/latest/user/inspector_regions.html#ins-regional-feature-availability
@@ -219,4 +238,5 @@ This module is licensed under the Apache License 2.0: see [LICENSE](LICENSE).
 [insp-pricing]: https://aws.amazon.com/inspector/pricing/
 [insp-ecr-duration]: https://docs.aws.amazon.com/inspector/latest/user/scanning_resources_configure_duration_setting_ecr.html
 [insp-deep-paths]: https://docs.aws.amazon.com/inspector/latest/user/deep-inspection.html#deep-inspection-paths
+[insp-encryption]: https://docs.aws.amazon.com/inspector/latest/user/encryption-rest.html#encryption-code-snippets
 [insp-vm-scanner]: https://docs.aws.amazon.com/inspector/latest/user/inspector-vm-scanner-enabling.html

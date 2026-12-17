@@ -29,7 +29,9 @@ text { font-family: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial, "Libe
 <text x="28" y="386" font-size="18" fill="#546173">false, even one turned on</text>
 <text x="28" y="411" font-size="18" fill="#546173">outside Terraform.</text>
 <text x="28" y="461" font-size="18" fill="#546173">A destroy turns Inspector</text>
-<text x="28" y="486" font-size="18" fill="#546173">off in the Region.</text>
+<text x="28" y="486" font-size="18" fill="#546173">off in the Region, unless</text>
+<text x="28" y="511" font-size="18" fill="#546173">machine image scanning</text>
+<text x="28" y="536" font-size="18" fill="#546173">is on.</text>
 <rect x="312" y="24" width="728" height="922" rx="20" fill="#ffffff" stroke="#1f2938" stroke-width="3"/>
 <text x="336" y="70" font-size="30" fill="#1f2938" font-weight="700">Amazon Inspector</text>
 <text x="1016" y="70" font-size="19" fill="#546173" text-anchor="end">one state per account and Region</text>
@@ -45,8 +47,8 @@ text { font-family: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial, "Libe
 <path d="M1100 180 l-18 -9 v18 z" fill="#14803d"/>
 <rect x="1100" y="126" width="356" height="108" rx="10" fill="#dbf7e6" stroke="#14803d" stroke-width="2"/>
 <text x="1118" y="160" font-size="20" fill="#1f2938" font-weight="700">Systems Manager</text>
-<text x="1118" y="188" font-size="17" fill="#546173">gets Inspector&#x27;s associations</text>
-<text x="1118" y="211" font-size="17" fill="#546173">that scan the instances</text>
+<text x="1118" y="188" font-size="17" fill="#546173">gets associations that collect</text>
+<text x="1118" y="211" font-size="17" fill="#546173">the instances&#x27; inventory</text>
 <rect x="332" y="246" width="688" height="108" rx="10" fill="#dbebff" stroke="#1c4fd9" stroke-width="2"/>
 <text x="350" y="279" font-size="21" fill="#1f2938" font-weight="700">Amazon ECR scanning</text>
 <text x="1002" y="278" font-size="16" fill="#546173" class="mono" text-anchor="end">ECR</text>

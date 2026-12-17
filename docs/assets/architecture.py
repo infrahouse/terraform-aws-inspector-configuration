@@ -51,7 +51,7 @@ SCAN_TYPES = [
         "enable_ec2_scanning",
         True,
         "Systems Manager",
-        ["gets Inspector's associations", "that scan the instances"],
+        ["gets associations that collect", "the instances' inventory"],
     ),
     (
         "Amazon ECR scanning",
@@ -323,7 +323,9 @@ def render() -> str:
             "outside Terraform.",
             "",
             "A destroy turns Inspector",
-            "off in the Region.",
+            "off in the Region, unless",
+            "machine image scanning",
+            "is on.",
         ]
     ):
         if content:

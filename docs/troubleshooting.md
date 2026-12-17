@@ -13,7 +13,8 @@ timeout while waiting for resource to be gone (last state: 'IN_PROGRESS', timeou
 **Cause.** Inspector was already on in the account and Region, with a scan type the module doesn't enable. Creating the
 enabler turns that scan type off, then waits for the whole account to be off, which it never is. A longer timeout
 doesn't help ([hashicorp/terraform-provider-aws#50430][provider-50430], open on 2026-12-17). Terraform marks the
-enabler as tainted, so the next apply would replace it: turn Inspector off in the Region, and on again.
+enabler as tainted, so the next apply would replace it: turn Inspector off in the Region, and on again, with
+[what that deletes](architecture.md#the-module-is-authoritative).
 
 **Fix.** The scan types are already as the module wants them. Check that, then clear the mark:
 

@@ -5,12 +5,20 @@ A Terraform module that configures Amazon Inspector in one AWS account and Regio
 It turns on Inspector's scanning of EC2 instances, ECR container images and Lambda functions. Each scan type has an
 input, and Lambda code scanning is off unless you ask for it.
 
+It is for an AWS account that manages its own Inspector, with no delegated administrator and no AWS Organizations
+policy. The account's owner turns Inspector on from their own Terraform, and these pages say what that changes in the
+account.
+
 The module is authoritative. Know this before the first apply:
 
 - An apply enables the scan types whose inputs are `true` and turns off the others, including any that someone turned
   on outside Terraform. It also turns off Inspector Code Security, which has no input here.
-- A destroy turns Inspector off in the Region. AWS says you lose access to the findings of a scan type that is turned
-  off ([Deactivating a scan type][insp-deactivate]).
+- A destroy turns Inspector off in the Region. AWS says that this deletes Inspector's findings, scan settings, filters
+  and suppression rules there ([Deactivating Amazon Inspector][insp-off]).
+- Machine image scanning is the exception to both: hashicorp/aws can't set it, so an apply leaves it as it is
+  ([Architecture](architecture.md#the-module-is-authoritative)). While it is on, a destroy times out, and Inspector
+  stays on for machine images
+  ([Troubleshooting](troubleshooting.md#a-destroy-times-out-while-machine-image-scanning-is-on)).
 - If Inspector is already on in the account and Region, import it before the first apply
   ([An account where Inspector is already on](getting-started.md#an-account-where-inspector-is-already-on)).
 
@@ -69,7 +77,7 @@ Inspector charges for what it scans ([Amazon Inspector pricing][insp-pricing]).
 - [Changelog](changelog.md): what each release changed, made by git-cliff from Conventional Commits.
 
 [insp-activate]: https://docs.aws.amazon.com/inspector/latest/user/activate-scans.html
-[insp-deactivate]: https://docs.aws.amazon.com/inspector/latest/user/deactivate-scans.html
+[insp-off]: https://docs.aws.amazon.com/inspector/latest/user/deactivating-best-practices.html
 [insp-regions]: https://docs.aws.amazon.com/inspector/latest/user/inspector_regions.html#ins-regional-feature-availability
 [insp-ec2]: https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html
 [insp-lambda]: https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html
