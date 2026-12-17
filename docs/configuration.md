@@ -113,7 +113,12 @@ Read the current values in a Region:
 ```bash
 aws inspector2 get-configuration --region us-west-2
 aws inspector2 get-ec2-deep-inspection-configuration --region us-west-2
+aws inspector2 get-encryption-key --region us-west-2 --scan-type CODE --resource-type AWS_LAMBDA_FUNCTION
 ```
+
+The last one is for the [KMS key](#kms-key-for-lambda-code-snippets). AWS says it fails with
+`ResourceNotFoundException` while no key of yours is set, which means that the AWS owned key is in use
+([Encryption at rest for code in your findings][insp-encryption]).
 
 The commands below change the settings of one Region. They need a recent version 2 of the AWS CLI.
 

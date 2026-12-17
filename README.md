@@ -99,7 +99,8 @@ through the first deployment, and [examples/basic](examples/basic) is a complete
 hashicorp/aws has no resource for the settings below, so the module doesn't set them. Inspector gave each the value
 shown when the module's test first turned it on in InfraHouse's test account (observed on 2026-12-17, in us-east-1).
 The test doesn't read the last one, the KMS key. Each command changes the setting in one Region.
-`aws inspector2 get-configuration` and `aws inspector2 get-ec2-deep-inspection-configuration` show the current values.
+`aws inspector2 get-configuration` and `aws inspector2 get-ec2-deep-inspection-configuration` show the current values of
+all but the KMS key, which has its own command below.
 
 AWS says that turning Inspector off deletes its scan settings ([Deactivating Amazon Inspector][insp-off]). After a
 destroy and a new apply, check these settings again.
@@ -134,9 +135,12 @@ destroy and a new apply, check these settings again.
     ```
 
 - **KMS key for Lambda code snippets:** AWS says an AWS owned key encrypts the snippets of code that Lambda code
-  scanning extracts. To use your own key, whose policy must allow it ([Encryption at rest for code][insp-encryption]):
+  scanning extracts, unless you set your own key, whose policy must allow it
+  ([Encryption at rest for code][insp-encryption]). The first command shows your key, and fails with
+  `ResourceNotFoundException` while the AWS owned key is in use. The second sets your key:
 
     ```bash
+    aws inspector2 get-encryption-key --scan-type CODE --resource-type AWS_LAMBDA_FUNCTION
     aws inspector2 update-encryption-key --scan-type CODE --resource-type AWS_LAMBDA_FUNCTION \
       --kms-key-id arn:aws:kms:us-west-2:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab
     ```
