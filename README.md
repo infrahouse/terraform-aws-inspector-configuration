@@ -98,7 +98,7 @@ through the first deployment, and [examples/basic](examples/basic) is a complete
 
 hashicorp/aws has no resource for the settings below, so the module doesn't set them. Inspector gave each the value
 shown when the module's test first turned it on in InfraHouse's test account (observed on 2026-12-17, in us-east-1).
-The test doesn't read the last one, the KMS key. Each command changes the setting in one Region.
+The test doesn't read the last one, the KMS key. Each `update-` command changes the setting in one Region.
 `aws inspector2 get-configuration` and `aws inspector2 get-ec2-deep-inspection-configuration` show the current values of
 all but the KMS key, which has its own command below.
 
