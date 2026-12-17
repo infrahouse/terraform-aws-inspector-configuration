@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1020" viewBox="0 0 1480 1020" role="img"
+  aria-labelledby="title desc">
+<title id="title">What the module configures</title>
+<desc id="desc">
+Your Terraform applies the module in one AWS account and Region. The module turns four of Inspector&#x27;s scan
+types on or off, each with an input: Amazon EC2, Amazon ECR and Lambda standard scanning, on by default, and Lambda
+code scanning, off by default. Turning EC2 scanning on adds SSM associations, ECR scanning changes the registry to
+enhanced scanning, and Lambda standard scanning adds a CloudTrail service-linked channel. The module has no input
+for the EC2 scan mode, the ECR re-scan durations, EC2 deep inspection, suppression rules, machine image scanning and
+Code Security. Findings go to Inspector, EventBridge and, when it is on, Security Hub.
+</desc>
+<style>
+text { font-family: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; }
+.mono { font-family: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace; }
+</style>
+<rect width="1480" height="1020" fill="#ffffff"/>
+<rect x="24" y="24" width="240" height="170" rx="14" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2.5"/>
+<text x="44" y="66" font-size="24" fill="#1f2938" font-weight="700">Your Terraform</text>
+<text x="44" y="102" font-size="16" fill="#1f2938" class="mono">module &quot;inspector&quot;</text>
+<text x="44" y="140" font-size="18" fill="#546173">one AWS account,</text>
+<text x="44" y="165" font-size="18" fill="#546173">one Region</text>
+<path d="M264 109 H300" stroke="#1f2938" stroke-width="4" fill="none"/>
+<path d="M312 109 l-18 -9 v18 z" fill="#1f2938"/>
+<text x="28" y="236" font-size="18" fill="#546173">The module creates one</text>
+<text x="28" y="261" font-size="18" fill="#546173">resource, Inspector&#x27;s</text>
+<text x="28" y="286" font-size="18" fill="#546173">enabler.</text>
+<text x="28" y="336" font-size="18" fill="#546173">An apply turns off each</text>
+<text x="28" y="361" font-size="18" fill="#546173">scan type whose input is</text>
+<text x="28" y="386" font-size="18" fill="#546173">false, even one turned on</text>
+<text x="28" y="411" font-size="18" fill="#546173">outside Terraform.</text>
+<text x="28" y="461" font-size="18" fill="#546173">A destroy turns Inspector</text>
+<text x="28" y="486" font-size="18" fill="#546173">off in the Region, unless</text>
+<text x="28" y="511" font-size="18" fill="#546173">machine image scanning</text>
+<text x="28" y="536" font-size="18" fill="#546173">is on.</text>
+<rect x="312" y="24" width="728" height="922" rx="20" fill="#ffffff" stroke="#1f2938" stroke-width="3"/>
+<text x="336" y="70" font-size="30" fill="#1f2938" font-weight="700">Amazon Inspector</text>
+<text x="1016" y="70" font-size="19" fill="#546173" text-anchor="end">one state per account and Region</text>
+<text x="336" y="110" font-size="18" fill="#546173">Scan types, each set by an input</text>
+<text x="1100" y="110" font-size="22" fill="#1f2938" font-weight="700">What turning it on changes</text>
+<rect x="332" y="126" width="688" height="108" rx="10" fill="#dbebff" stroke="#1c4fd9" stroke-width="2"/>
+<text x="350" y="159" font-size="21" fill="#1f2938" font-weight="700">Amazon EC2 scanning</text>
+<text x="1002" y="158" font-size="16" fill="#546173" class="mono" text-anchor="end">EC2</text>
+<text x="350" y="186" font-size="17" fill="#546173">instances: vulnerable packages, network reachability</text>
+<text x="350" y="217" font-size="18" fill="#1f2938" class="mono">enable_ec2_scanning</text>
+<text x="1002" y="217" font-size="18" fill="#546173" text-anchor="end">on by default</text>
+<path d="M1040 180 H1088" stroke="#14803d" stroke-width="4" fill="none"/>
+<path d="M1100 180 l-18 -9 v18 z" fill="#14803d"/>
+<rect x="1100" y="126" width="356" height="108" rx="10" fill="#dbf7e6" stroke="#14803d" stroke-width="2"/>
+<text x="1118" y="160" font-size="20" fill="#1f2938" font-weight="700">Systems Manager</text>
+<text x="1118" y="188" font-size="17" fill="#546173">gets associations that collect</text>
+<text x="1118" y="211" font-size="17" fill="#546173">the instances&#x27; inventory</text>
+<rect x="332" y="246" width="688" height="108" rx="10" fill="#dbebff" stroke="#1c4fd9" stroke-width="2"/>
+<text x="350" y="279" font-size="21" fill="#1f2938" font-weight="700">Amazon ECR scanning</text>
+<text x="1002" y="278" font-size="16" fill="#546173" class="mono" text-anchor="end">ECR</text>
+<text x="350" y="306" font-size="17" fill="#546173">images in the private registry: vulnerable packages</text>
+<text x="350" y="337" font-size="18" fill="#1f2938" class="mono">enable_ecr_scanning</text>
+<text x="1002" y="337" font-size="18" fill="#546173" text-anchor="end">on by default</text>
+<path d="M1040 300 H1088" stroke="#14803d" stroke-width="4" fill="none"/>
+<path d="M1100 300 l-18 -9 v18 z" fill="#14803d"/>
+<rect x="1100" y="246" width="356" height="108" rx="10" fill="#dbf7e6" stroke="#14803d" stroke-width="2"/>
+<text x="1118" y="280" font-size="20" fill="#1f2938" font-weight="700">The private ECR registry</text>
+<text x="1118" y="308" font-size="17" fill="#546173">goes from basic scanning</text>
+<text x="1118" y="331" font-size="17" fill="#546173">to enhanced scanning</text>
+<rect x="332" y="366" width="688" height="108" rx="10" fill="#dbebff" stroke="#1c4fd9" stroke-width="2"/>
+<text x="350" y="399" font-size="21" fill="#1f2938" font-weight="700">Lambda standard scanning</text>
+<text x="1002" y="398" font-size="16" fill="#546173" class="mono" text-anchor="end">LAMBDA</text>
+<text x="350" y="426" font-size="17" fill="#546173">functions and layers: vulnerable dependencies</text>
+<text x="350" y="457" font-size="18" fill="#1f2938" class="mono">enable_lambda_scanning</text>
+<text x="1002" y="457" font-size="18" fill="#546173" text-anchor="end">on by default</text>
+<path d="M1040 420 H1088" stroke="#14803d" stroke-width="4" fill="none"/>
+<path d="M1100 420 l-18 -9 v18 z" fill="#14803d"/>
+<rect x="1100" y="366" width="356" height="108" rx="10" fill="#dbf7e6" stroke="#14803d" stroke-width="2"/>
+<text x="1118" y="400" font-size="20" fill="#1f2938" font-weight="700">CloudTrail</text>
+<text x="1118" y="428" font-size="17" fill="#546173">gets a service-linked channel</text>
+<text x="1118" y="451" font-size="17" fill="#546173">for Inspector</text>
+<rect x="332" y="486" width="688" height="108" rx="10" fill="#ffffff" stroke="#1c4fd9" stroke-width="2"
+  stroke-dasharray="9 6"/>
+<text x="350" y="519" font-size="21" fill="#1f2938" font-weight="700">Lambda code scanning</text>
+<text x="1002" y="518" font-size="16" fill="#546173" class="mono" text-anchor="end">LAMBDA_CODE</text>
+<text x="350" y="546" font-size="17" fill="#546173">functions&#x27; own code; needs LAMBDA; not in every Region</text>
+<text x="350" y="577" font-size="18" fill="#1f2938" class="mono">enable_lambda_code_scanning</text>
+<text x="1002" y="577" font-size="18" fill="#546173" text-anchor="end">off by default</text>
+<path d="M1040 540 H1088" stroke="#14803d" stroke-width="4" fill="none"/>
+<path d="M1100 540 l-18 -9 v18 z" fill="#14803d"/>
+<rect x="1100" y="486" width="356" height="108" rx="10" fill="#dbf7e6" stroke="#14803d" stroke-width="2"/>
+<text x="1118" y="520" font-size="20" fill="#1f2938" font-weight="700">Inspector&#x27;s findings</text>
+<text x="1118" y="548" font-size="17" fill="#546173">can include snippets of</text>
+<text x="1118" y="571" font-size="17" fill="#546173">the functions&#x27; code</text>
+<text x="336" y="642" font-size="18" fill="#546173">No input in the module</text>
+<rect x="332" y="656" width="338" height="80" rx="10" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="350" y="690" font-size="20" fill="#1f2938" font-weight="700">EC2 scan mode</text>
+<text x="350" y="716" font-size="16" fill="#546173">hybrid or agent-based</text>
+<rect x="682" y="656" width="338" height="80" rx="10" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="700" y="690" font-size="20" fill="#1f2938" font-weight="700">ECR re-scan durations</text>
+<text x="700" y="716" font-size="16" fill="#546173">how long images are monitored</text>
+<rect x="332" y="748" width="338" height="80" rx="10" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="350" y="782" font-size="20" fill="#1f2938" font-weight="700">EC2 deep inspection</text>
+<text x="350" y="808" font-size="16" fill="#546173">its package paths</text>
+<rect x="682" y="748" width="338" height="80" rx="10" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="700" y="782" font-size="20" fill="#1f2938" font-weight="700">Suppression rules</text>
+<text x="700" y="808" font-size="16" fill="#546173">which findings are hidden</text>
+<rect x="332" y="840" width="338" height="80" rx="10" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="350" y="874" font-size="20" fill="#1f2938" font-weight="700">Machine image scanning</text>
+<text x="350" y="900" font-size="16" fill="#546173">the module leaves it as it is</text>
+<rect x="682" y="840" width="338" height="80" rx="10" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="700" y="874" font-size="20" fill="#1f2938" font-weight="700">Code Security</text>
+<text x="700" y="900" font-size="16" fill="#546173">the module turns it off</text>
+<rect x="1100" y="626" width="356" height="320" rx="14" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2.5"/>
+<text x="1120" y="668" font-size="24" fill="#1f2938" font-weight="700">Findings go to</text>
+<path d="M1040 786 H1088" stroke="#1f2938" stroke-width="4" fill="none"/>
+<path d="M1100 786 l-18 -9 v18 z" fill="#1f2938"/>
+<rect x="1116" y="686" width="324" height="66" rx="10" fill="#ffffff" stroke="#9ca3b0" stroke-width="2"/>
+<text x="1134" y="715" font-size="20" fill="#1f2938" font-weight="700">Inspector</text>
+<text x="1134" y="738" font-size="16" fill="#546173">console and API</text>
+<rect x="1116" y="762" width="324" height="66" rx="10" fill="#ffffff" stroke="#9ca3b0" stroke-width="2"/>
+<text x="1134" y="791" font-size="20" fill="#1f2938" font-weight="700">EventBridge</text>
+<text x="1134" y="814" font-size="16" fill="#546173">events for findings</text>
+<rect x="1116" y="838" width="324" height="88" rx="10" fill="#ffffff" stroke="#9ca3b0" stroke-width="2"/>
+<text x="1134" y="867" font-size="20" fill="#1f2938" font-weight="700">Security Hub</text>
+<text x="1134" y="890" font-size="16" fill="#546173">when it is on in the same</text>
+<text x="1134" y="912" font-size="16" fill="#546173">account and Region</text>
+<rect x="312" y="972" width="34" height="24" rx="6" fill="#dbebff" stroke="#1c4fd9" stroke-width="2"/>
+<text x="356" y="991" font-size="18" fill="#546173">on by default</text>
+<rect x="516" y="972" width="34" height="24" rx="6" fill="#ffffff" stroke="#1c4fd9" stroke-width="2"
+  stroke-dasharray="9 6"/>
+<text x="560" y="991" font-size="18" fill="#546173">off by default</text>
+<rect x="720" y="972" width="34" height="24" rx="6" fill="#dbf7e6" stroke="#14803d" stroke-width="2"/>
+<text x="764" y="991" font-size="18" fill="#546173">what turning it on changes</text>
+<rect x="1040" y="972" width="34" height="24" rx="6" fill="#f4f5f7" stroke="#9ca3b0" stroke-width="2"/>
+<text x="1084" y="991" font-size="18" fill="#546173">outside the module&#x27;s inputs</text>
+</svg>
