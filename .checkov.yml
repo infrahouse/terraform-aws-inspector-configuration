@@ -1,0 +1,15 @@
+# Checkov configuration: the managed Checkov Scan workflow (github-control's checkov.yml) runs
+# `checkov -d . --config-file .checkov.yml`, which fails without this file.
+
+framework:
+  - terraform
+
+skip-path:
+  # The test's root, which calls the checkout, and the examples, which call the published module.
+  - test_data
+  - examples
+
+# No check is skipped: Checkov raises none on the module.
+
+compact: true
+quiet: false
