@@ -8,7 +8,7 @@ from typing import Any, Iterator
 import pytest
 from infrahouse_core.logging import setup_logging
 
-from tests.helpers import ACCOUNT, DISABLED, ENABLED, SCAN_TYPES, Inspector
+from tests.helpers import DISABLED, ENABLED, SCAN_TYPES, Inspector
 
 LOG = logging.getLogger(__name__)
 TERRAFORM_ROOT_DIR = "test_data"
@@ -60,14 +60,16 @@ def all_scan_types_on(
     :param inspector_is_off: The check that Inspector was off before.
     :param keep_after: Leave Inspector as the test left it.
     """
-    names = [name for name, _ in SCAN_TYPES.values()]
-    keys = [key for _, key in SCAN_TYPES.values()]
     try:
-        inspector.enable(names)
-        inspector.wait_for({key: ENABLED for key in keys})
+        inspector.enable([name for name, _ in SCAN_TYPES.values()])
+        inspector.wait_for({key: ENABLED for _, key in SCAN_TYPES.values()})
         yield
     finally:
-        if not keep_after and inspector.read().not_disabled:
-            LOG.warning("The test left Inspector on: turning it off through its API")
+        left_on = inspector.read().not_disabled
+        names = [name for name, key in SCAN_TYPES.values() if key in left_on]
+        if names and not keep_after:
+            LOG.warning(
+                "The test left Inspector on: %s. Turning off %s", left_on, names
+            )
             inspector.disable(names)
-            inspector.wait_for({key: DISABLED for key in [ACCOUNT, *keys]})
+            inspector.wait_for({name: DISABLED for name in left_on})
