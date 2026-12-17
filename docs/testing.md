@@ -23,8 +23,8 @@ changes nothing in AWS:
     - `tests/test_install_hooks.py`: `make install-hooks`, run in a new Git repository with this Makefile and hooks/,
       installs both hooks as regular files, even where each hook is a symlink to hooks/, and leaves hooks/ unchanged.
       The symlink case skips where the test can't create a symlink.
-2. `tests/test_module.py`, in the test account. Before each apply it checks that Inspector is off in the Region, with
-   every scan type.
+2. `tests/test_module.py`, in the test account. A test that turns Inspector on first checks that it is off in the
+   Region, with every scan type.
     - **Each configuration** (`defaults`, `inverted` and `ec2_only`) on each hashicorp/aws version (`6.8.0`, the oldest
       the module allows, and `~> 6.8`, the latest). Together the three set each input both ways.
     - **An update in place:** the defaults, then ECR scanning off and Lambda code scanning on. The plan updates the

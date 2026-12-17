@@ -37,10 +37,9 @@ The enabler holds the whole list of scan types, and hashicorp/aws makes the acco
 In an account where Inspector is already on, import the enabler before the first apply: creating it there can fail
 ([An account where Inspector is already on](getting-started.md#an-account-where-inspector-is-already-on)).
 
-**Machine image scanning is the exception.** It is a scan type of its own
-([Automated scan types][insp-scan-types]), and the enabler doesn't accept it: hashicorp/aws 6.75.0 knows `EC2`, `ECR`,
-`LAMBDA`, `LAMBDA_CODE` and `CODE_REPOSITORY`. The module neither turns it on nor off. If it is on, turn it off before
-you destroy the module
+**Machine image scanning** is a scan type of its own ([Automated scan types][insp-scan-types]) that the enabler doesn't
+accept: hashicorp/aws 6.75.0 knows `EC2`, `ECR`, `LAMBDA`, `LAMBDA_CODE` and `CODE_REPOSITORY`. The module leaves it as
+it is. If it is on, turn it off before you destroy the module
 ([Troubleshooting](troubleshooting.md#a-destroy-times-out-while-machine-image-scanning-is-on)).
 
 ## What each scan type changes
@@ -54,9 +53,10 @@ AWS documents what Inspector changes when a scan type is turned on ([Activating 
 issues ([Scanning Amazon EC2 instances][insp-ec2]).
 
 - **Turning it on** adds SSM associations and a resource data sync to the account
-  ([SSM resources created for scanning][insp-ec2]). In the module's test, Inspector added these associations, whose
-  names all end in `-do-not-delete` (observed on 2026-12-17): `InspectorDistributor`, `InspectorInventoryCollection`,
-  `InspectorLinuxDistributor`, `InspectorVmScannerDistributor` and `InvokeInspectorLinuxSsmPlugin`.
+  ([SSM resources created for scanning][insp-ec2]). In the module's test runs, Inspector added four associations, whose
+  names all end in `-do-not-delete`: `InspectorDistributor`, `InspectorInventoryCollection`, `InspectorLinuxDistributor`
+  and `InspectorVmScannerDistributor`. In the first run it also added `InvokeInspectorLinuxSsmPlugin` (observed on
+  2026-12-17).
 - It also sets hybrid scanning: Inspector takes EBS snapshots of eligible instances that Systems Manager doesn't manage,
   reads their software inventory, and deletes the snapshots ([Agentless scanning][insp-agentless]).
 - **Turning it off** deletes the SSM associations `InspectorDistributor-do-not-delete`,

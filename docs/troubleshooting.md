@@ -23,8 +23,8 @@ terraform untaint module.inspector.aws_inspector2_enabler.main
 terraform plan
 ```
 
-The plan should have no changes. To avoid the failure in another account or Region, import the enabler before the first
-apply.
+The plan then has no changes, as in InfraHouse's test account (observed on 2026-12-17, with hashicorp/aws 6.75.0). To
+avoid the failure in another account or Region, import the enabler before the first apply.
 
 **See** [An account where Inspector is already on](getting-started.md#an-account-where-inspector-is-already-on).
 
@@ -41,13 +41,13 @@ always turns it off, and that deletes its integrations, projects and scan config
 
 ## The ECR registry flips between basic and enhanced scanning
 
-**Cause.** Two owners of one setting. Turning ECR scanning on in Inspector changes the private registry to enhanced
-scanning, and turning it off returns it to basic scanning ([Activating a scan type][insp-activate],
-[Deactivating a scan type][insp-deactivate]). The resource `aws_ecr_registry_scanning_configuration` sets the same
-registry ([its documentation][tf-ecr-scanning]). If it declares `BASIC` while the module turns ECR scanning on, each
-plan of that resource changes the registry back. Enhanced scanning turned on through Amazon ECR also activates
-Inspector's side of the integration ([Integration with Amazon ECR][insp-ecr-integration]), which the module turns off
-when `enable_ecr_scanning` is `false`.
+**Cause.** The registry's scanning configuration is managed in two places. Turning ECR scanning on in Inspector changes
+the private registry to enhanced scanning, and turning it off returns it to basic scanning
+([Activating a scan type][insp-activate], [Deactivating a scan type][insp-deactivate]). The resource
+`aws_ecr_registry_scanning_configuration` sets the same configuration ([its documentation][tf-ecr-scanning]). If it
+declares `BASIC` while the module turns ECR scanning on, that resource's next plan changes the registry back. Enhanced
+scanning turned on through Amazon ECR also activates the integration with Inspector
+([Integration with Amazon ECR][insp-ecr-integration]), which the module turns off when `enable_ecr_scanning` is `false`.
 
 **Fix.** Make the two agree: `scan_type = "ENHANCED"` in that resource with `enable_ecr_scanning = true`, or `BASIC`
 with `false`. If you don't need your own scan filters, remove the resource: the rule Inspector sets covers every
@@ -58,9 +58,10 @@ repository with continuous scanning (observed on 2026-12-17).
 ## Inspector refuses a change with `BLOCKED_BY_ORGANIZATION_POLICY`
 
 **Cause.** An AWS Organizations policy manages Inspector in the account. It decides which scan types are on, and the
-account can't turn them off through Inspector's console or API ([Deactivating Amazon Inspector][insp-off]). Inspector's
-API reports `BLOCKED_BY_ORGANIZATION_POLICY` for such an account ([FailedAccount][insp-failed-account]). A member
-account of a delegated administrator can't turn Inspector off either ([Deactivating Amazon Inspector][insp-off]).
+account can't turn them off through Inspector's console or API ([Deactivating Amazon Inspector][insp-off]).
+`BLOCKED_BY_ORGANIZATION_POLICY` is the error code Inspector's API has for it ([FailedAccount][insp-failed-account]). A
+member account of a delegated administrator can't turn Inspector off either
+([Deactivating Amazon Inspector][insp-off]).
 
 **Fix.** Set the scan types in the policy, or ask the delegated administrator. The module isn't for that account: remove
 the enabler from Terraform's state instead of destroying it.
@@ -93,9 +94,10 @@ that offers it.
 
 ## An apply right after a destroy waits
 
-**Cause.** Inspector may still be turning a scan type off. It then answers `DISABLE_IN_PROGRESS`, and hashicorp/aws
-tries again until Inspector accepts the call, for 5 minutes by default ([enabler.go at v6.75.0][provider-enabler]). A
-destroy waits until the account is off, so this happens when something else turned Inspector off, such as the console.
+**Cause.** Inspector may still be turning a scan type off. It then answers `DISABLE_IN_PROGRESS`. When hashicorp/aws
+creates the enabler, it tries again until Inspector accepts the call, for 5 minutes by default
+([enabler.go at v6.75.0][provider-enabler]). A destroy waits until the account is off, so this happens when something
+else turned Inspector off, such as the console, or when a destroy was interrupted.
 
 **Fix.** Wait. If the apply times out, wait until `aws inspector2 batch-get-account-status` shows no `DISABLING`, and
 apply again.
