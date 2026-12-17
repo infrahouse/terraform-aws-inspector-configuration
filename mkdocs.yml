@@ -1,4 +1,4 @@
-site_name: InfraHouse terraform-aws-inspector-configuration
+site_name: InfraHouse inspector-configuration
 site_url: https://infrahouse.github.io/terraform-aws-inspector-configuration/
 site_description: Terraform module documentation
 site_author: InfraHouse
@@ -36,6 +36,20 @@ theme:
 
 nav:
   - Home: index.md
+  - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - Configuration: configuration.md
+  - Examples: examples.md
+  - Troubleshooting: troubleshooting.md
+  - Testing: testing.md
+  - Changelog: changelog.md
+
+# mkdocs build --strict fails on a link to a page or an anchor that doesn't exist.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -61,6 +75,7 @@ markdown_extensions:
 
 plugins:
   - search
+  - glightbox
   - minify:
       minify_html: true
 
