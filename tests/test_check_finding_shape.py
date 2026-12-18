@@ -448,11 +448,15 @@ def test_instance_resource_of_another_type_names_no_instance() -> None:
     assert [value.label for value in shape.missing] == ["instance ID"]
 
 
-@pytest.mark.parametrize("value", ["", NO_FIX], ids=["empty", "no-fix-marker"])
+@pytest.mark.parametrize(
+    "value",
+    ["", NO_FIX, "None available"],
+    ids=["empty", "no-fix-marker", "console-wording"],
+)
 def test_fixed_version_without_a_version_is_missing(value: str) -> None:
     """
-    A ``fixedInVersion`` that names no version, empty or Inspector's marker for a package without a
-    fix, counts as missing, even where the finding's ``fixAvailable`` says there is a fix.
+    A ``fixedInVersion`` that names no version, empty or a marker for a package without a fix,
+    counts as missing, even where the finding's ``fixAvailable`` says there is a fix.
     """
     finding = Findings.instance(fix_available="YES", fixed_in_version=value)
 
