@@ -384,9 +384,13 @@ class FindingShapeRun:
     def record_in_use(self, wait_minutes: int) -> None:
         """
         Record the image's in-use data, as its finding and ``ListCoverage`` show it, and wait for
-        it if asked.
+        it if asked: until the image's finding shows the image in use, as the check's
+        ``--require-in-use`` requires it. The data is recorded whether the wait succeeds or fails.
 
-        :param wait_minutes: How long to wait, at most, for an ``inUseCount`` of 1 or more.
+        :param wait_minutes: How long to wait, at most. With 0 the test reads the data once and
+            doesn't wait.
+        :raise TimeoutError: If ``wait_minutes`` is above 0 and the image's finding doesn't show
+            the image in use within it.
         """
         repository = self.targets["repository_name"]
         criteria = InspectorFindings.criteria(
@@ -395,10 +399,10 @@ class FindingShapeRun:
         findings = InspectorFindings(self._inspector2)
         last: Dict[str, Any] = {}
 
-        def in_use() -> Tuple[Optional[Dict[str, Any]], str]:
+        def in_use() -> Tuple[Optional[bool], str]:
             """
-            :return: The in-use data once the finding or the coverage shows the image in use, else
-                ``None``; and the data seen, which is also kept in ``last``.
+            :return: ``True`` once the image's finding shows the image in use, else ``None``; and
+                the data seen, which is also kept in ``last``.
             """
             finding = next(
                 (
@@ -411,33 +415,47 @@ class FindingShapeRun:
             image = FindingShape(finding, ECR_IMAGE)
             coverage = self._coverage.image(repository, self.image_digest) or {}
             metadata = coverage.get("resourceMetadata", {}).get("ecrImage", {})
-            data = {
-                "finding": {
-                    value.label: value.value
-                    for value in image.values
-                    if not value.required
-                },
-                "coverage": {
-                    name: metadata.get(name)
-                    for name in ("inUseCount", "lastInUseAt", "imagePulledAt")
-                },
-                "read_at": Evidence.now(),
-            }
-            counts = [data["finding"].get("in use count"), metadata.get("inUseCount")]
-            shown = any(isinstance(count, int) and count >= 1 for count in counts)
-            last.update(data, in_use=shown)
-            return (data if shown else None), str(data)
+            count = metadata.get("inUseCount")
+            last.update(
+                {
+                    "finding": {
+                        value.label: value.value
+                        for value in image.values
+                        if not value.required
+                    },
+                    "coverage": {
+                        name: metadata.get(name)
+                        for name in ("inUseCount", "lastInUseAt", "imagePulledAt")
+                    },
+                    "read_at": Evidence.now(),
+                    "finding_shows_in_use": image.shows_in_use,
+                    "coverage_shows_in_use": isinstance(count, int)
+                    and count >= 1
+                    and metadata.get("lastInUseAt") is not None,
+                }
+            )
+            for source in ("finding", "coverage"):
+                if last[f"{source}_shows_in_use"] and f"{source}_seen" not in seen:
+                    seen[f"{source}_seen"] = last["read_at"]
+            return (True if image.shows_in_use else None), str(last)
 
-        BoundedWait(
-            f"the in-use data of image {repository}@{self.image_digest}",
-            wait_minutes * 60,
-            IN_USE_INTERVAL,
-        ).until(in_use, fail=False)
-        record = {**last, "waited_up_to_minutes": wait_minutes}
-        self.evidence.record("in_use", record)
-        if record["in_use"]:
-            self.evidence.record_timing("in_use_seen", record["read_at"])
-        LOG.info("The image's in-use data: %s", record)
+        seen: Dict[str, str] = {}
+        try:
+            if wait_minutes > 0:
+                BoundedWait(
+                    f"the image's finding to show image {repository}@{self.image_digest} "
+                    "in use",
+                    wait_minutes * 60,
+                    IN_USE_INTERVAL,
+                ).until(in_use)
+            else:
+                in_use()
+        finally:
+            record = {**last, "waited_up_to_minutes": wait_minutes}
+            self.evidence.record("in_use", record)
+            if seen:
+                self.evidence.record_timing("in_use_seen", seen)
+            LOG.info("The image's in-use data: %s", record)
 
     def root(self, name: str, values: Dict[str, Any]) -> TerraformRoot:
         """
