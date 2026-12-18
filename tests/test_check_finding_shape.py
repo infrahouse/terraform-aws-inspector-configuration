@@ -714,15 +714,16 @@ def test_image_with_in_use_data_passes_require_in_use() -> None:
 
 @pytest.mark.parametrize(
     "in_use_count, last_in_use_at",
-    [(None, None), (0, OBSERVED), (None, OBSERVED)],
-    ids=["no-in-use-data", "count-zero", "no-count"],
+    [(None, None), (0, OBSERVED), (None, OBSERVED), (1, None)],
+    ids=["no-in-use-data", "count-zero", "no-count", "no-last-in-use-at"],
 )
 def test_image_not_shown_in_use_fails_require_in_use(
     in_use_count: Optional[int], last_in_use_at: Optional[datetime]
 ) -> None:
     """
     With ``--require-in-use``, an image's finding fails with exit code 6 unless its ``inUseCount``
-    is at least 1, and the message names the image and says when AWS says the data arrives.
+    is at least 1 and it has a ``lastInUseAt``, and the message names the image and says when AWS
+    says the data arrives.
     """
     finding = Findings.image(in_use_count=in_use_count, last_in_use_at=last_in_use_at)
 
