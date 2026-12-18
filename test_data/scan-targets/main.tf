@@ -37,7 +37,7 @@ resource "aws_iam_instance_profile" "instance" {
 # No inbound rule. The instance reaches Systems Manager through the subnet's NAT gateway.
 resource "aws_security_group" "instance" {
   name_prefix = "${var.name}-"
-  description = "The finding-shape test's instance: outbound only"
+  description = "Finding-shape test instance, outbound only"
   vpc_id      = data.aws_subnet.instance.vpc_id
   tags = {
     Name = var.name
@@ -46,7 +46,7 @@ resource "aws_security_group" "instance" {
 
 resource "aws_vpc_security_group_egress_rule" "instance" {
   security_group_id = aws_security_group.instance.id
-  description       = "Systems Manager's endpoints, through the NAT gateway"
+  description       = "Systems Manager endpoints, through the NAT gateway"
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }

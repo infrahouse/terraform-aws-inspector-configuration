@@ -67,7 +67,7 @@ resource "aws_ecs_task_definition" "this" {
 # No inbound rule. The task pulls its image from ECR through the subnets' NAT gateway.
 resource "aws_security_group" "service" {
   name_prefix = "${var.name}-"
-  description = "The finding-shape test's ECS task: outbound only"
+  description = "Finding-shape test ECS task, outbound only"
   vpc_id      = data.aws_subnet.service.vpc_id
   tags = {
     Name = var.name
