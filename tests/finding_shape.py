@@ -28,15 +28,12 @@ from typing import (
 )
 
 import boto3
-from infrahouse_core.logging import setup_logging
 
 from scripts.check_finding_shape import ECR_IMAGE, FieldValue
 from tests.helpers import Inspector
 
+# tests/conftest.py sets up the logging of every logger under "tests", this one among them.
 LOG = logging.getLogger(__name__)
-# pytest shows no INFO log of a passing test. The finding-shape test runs for an hour or more, and its
-# waits log their progress: this logger writes to the test's output, which `pytest -s` shows.
-setup_logging(LOG)
 
 T = TypeVar("T")
 
@@ -136,10 +133,25 @@ class Evidence:
         """
         path = osp.join(self._directory, name)
         with open(path, "w", encoding="utf-8") as file:
-            json.dump(document, file, indent=2, default=str)
+            json.dump(document, file, indent=2, default=self._text)
             file.write("\n")
         LOG.info("Evidence: wrote %s", path)
         return path
+
+    # --- Private methods ---
+
+    @staticmethod
+    def _text(value: Any) -> str:
+        """
+        A value JSON has no type for, as text. boto3 returns times in the local time zone: they are
+        written in UTC, as ISO 8601.
+
+        :param value: The value.
+        :return: Its text.
+        """
+        if isinstance(value, datetime) and value.tzinfo is not None:
+            return value.astimezone(timezone.utc).isoformat()
+        return str(value)
 
 
 class BoundedWait:

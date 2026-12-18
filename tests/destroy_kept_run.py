@@ -12,8 +12,11 @@ when the Region is empty, and 1 otherwise.
 """
 
 import argparse
+import logging
 import sys
 from typing import Optional, Sequence
+
+from infrahouse_core.logging import setup_logging
 
 from tests.finding_shape import LOG, KeptRun, RegionContents
 
@@ -33,6 +36,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="The role the kept run assumed, for the API calls. Terraform reads it from each root.",
     )
     args = parser.parse_args(argv)
+    # Outside pytest, tests/conftest.py doesn't set up the logging.
+    setup_logging(logging.getLogger("tests"))
     KeptRun(
         KeptRun.assume_role(args.test_role_arn, args.aws_region), args.aws_region
     ).destroy()

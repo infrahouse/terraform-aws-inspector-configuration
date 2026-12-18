@@ -17,6 +17,7 @@ from scripts.check_finding_shape import (
     ECR_IMAGE,
     NO_FIX,
     PACKAGE_VULNERABILITY,
+    FieldValue,
     FindingShape,
     FindingShapeCheck,
     InspectorFindings,
@@ -51,7 +52,9 @@ COVERAGE_TIMEOUT = 60 * 60
 COVERAGE_INTERVAL = 30
 FINDING_TIMEOUT = 60 * 60
 FINDING_INTERVAL = 60
-SECURITY_HUB_TIMEOUT = 30 * 60
+# The new Security Hub processed the instance's finding 12 seconds after Inspector created it, and the
+# image's 23 minutes after, in a run on 2026-12-18.
+SECURITY_HUB_TIMEOUT = 60 * 60
 SECURITY_HUB_INTERVAL = 60
 IN_USE_INTERVAL = 10 * 60
 
@@ -517,7 +520,7 @@ class FindingShapeRun:
                     held = "absent"
                 elif fixed in (NO_FIX, ""):
                     held = repr(fixed)
-                elif any(character.isdigit() for character in fixed):
+                elif FieldValue.names_a_version(fixed):
                     held = "a version"
                 else:
                     held = f"other: {fixed!r}"
