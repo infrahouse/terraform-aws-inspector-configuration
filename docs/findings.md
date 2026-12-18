@@ -1,9 +1,9 @@
 # Findings
 
-Inspector reports a vulnerable package as a finding of type `PACKAGE_VULNERABILITY`
-([Understanding findings][insp-findings]). For such a finding to become a work item, it must say what to fix and
-where: the resource, the package and its installed version, the version that fixes it, and the CVE. For a container
-image, it helps to know whether a running workload uses the image.
+Inspector reports a vulnerable package as a package vulnerability finding, of type `PACKAGE_VULNERABILITY` in its API
+([Understanding finding details][insp-finding-details]). For such a finding to become a work item, it must say what
+to fix and where: the resource, the package and its installed version, the version that fixes it, and the CVE. For a
+container image, it helps to know whether a running workload uses the image.
 
 This page shows what the findings of an EC2 instance and of an ECR image named in InfraHouse's test, as Inspector's
 API and the new Security Hub returned them, and how to check a finding in your own account with the script that ships
@@ -73,10 +73,10 @@ Observed in the same run's 1,658 findings:
 - **The vulnerability ID was not always a CVE.** 5 findings named an Amazon Linux advisory there instead, such as
   `ALAS2023-2026-3600` for `libseccomp`, and listed no CVE in `relatedVulnerabilities`.
 - **Every package had a fix.** Every finding's `fixAvailable` was `YES`, and every package's `fixedInVersion` held a
-  version. AWS says `fixAvailable` is `YES` when every package has a fix, `PARTIAL` when some do and `NO` when none
-  does, and that the console shows "None available" as the fixed version of a package without a fix
-  ([Understanding finding details][insp-finding-details]). The test didn't show what the API returns there, so the
-  check counts a `fixedInVersion` as a version only if it holds a digit.
+  version. AWS's page on the console's finding details says "Fix available" is `YES` when all the affected packages
+  have a fixed version, `PARTIAL` when some do and `NO` when none does, and that the fixed version shows "None
+  available" when there is no fix ([Understanding finding details][insp-finding-details]). The test didn't show what
+  the API returns there, so the check counts a `fixedInVersion` as a version only if it holds a digit.
 - **The remediation** at the finding's level was "None Provided"; each package's said "Update affected packages to
   fixed version (or newer)."
 - **The instance was scanned by Inspector's agent.** `ListCoverage` reported its `scanMode` as
@@ -169,7 +169,6 @@ It exits with:
 
 When both findings fail, it says why for each, and exits with the instance's code.
 
-[insp-findings]: https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html
 [insp-finding-details]: https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-details.html
 [insp-ecr-scan]: https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html#ecr-scan-behavior
 [insp-ecr-mapping]: https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html#ecr-mapping-container-images
