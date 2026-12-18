@@ -126,7 +126,7 @@ Also observed in both copies:
   `YES`.
 - No member's name held "in_use" or "last_use", while Inspector's finding had no in-use data either.
 - Security Hub processed the instance's finding 12 seconds after Inspector created it, and the image's 23 minutes 37
-  seconds after (`metadata.processed_time`).
+  seconds after (`metadata.processed_time`). In a run in us-east-2 the same day, it processed both within 16 seconds.
 
 ## Check a finding in your own account
 
