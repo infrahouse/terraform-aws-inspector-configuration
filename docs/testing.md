@@ -76,8 +76,9 @@ image name the resource, the CVE, the package, its installed version and its fix
    scan mode;
 5. waits for a package finding of each, runs the check on each, and asserts that the findings name the test's
    instance, and its repository and digest;
-6. records the image's in-use data, from the finding and from `ListCoverage`, and waits for it only if
-   `--in-use-wait` asks, in minutes;
+6. records the image's in-use data, from the finding and from `ListCoverage`. If `--in-use-wait` asks, it waits that
+   many minutes for the image's finding to show the image in use, as `--require-in-use` requires it, and fails if it
+   doesn't; by default it doesn't wait;
 7. reads both findings through the new Security Hub's `GetFindingsV2`, and fails if either doesn't arrive within an
    hour. It records which of the check's values each holds, and where, found by value;
 8. destroys what it made, in the reverse order, and checks that the Region has Inspector off with every scan type, and
@@ -115,10 +116,14 @@ AWS says Inspector's in-use data of a new image can take up to 36 hours to appea
 the ECS task running until it appears:
 
 1. `make test-evidence` runs the check's unit tests and the finding-shape test in `EVIDENCE_REGION`, us-east-2 by
-   default, and keeps what it made. `EVIDENCE_DIR` names the evidence directory, and `IN_USE_WAIT` how many minutes
-   the test waits for the data, 0 by default.
-2. Then the check says whether the data has arrived, with the Region, the image's repository and digest, and
-   `--require-in-use`: it exits with 0 once the image's finding shows the image in use, and with 6 before.
+   default, and keeps what it made. `EVIDENCE_DIR` names the evidence directory. `IN_USE_WAIT` is how many minutes the
+   test waits for the data before it fails; by default 0, and step 2 is the wait, because a test that waited 36 hours
+   would outlive the credentials of whoever runs it.
+2. The wait: every 3 hours, run the check with the Region, the image's repository and digest, and `--require-in-use`.
+   It exits with 6 while the image's finding doesn't show the image in use, and with 0 once it does. Stop at 0, or 36
+   hours after the task started (`timings.task_running` in the evidence's `summary.json`), whichever comes first, and
+   go to step 3 either way. An exit code of 5 is an error from AWS, such as expired credentials: sign in again, and go
+   on.
 
     ```bash
     python3 scripts/check_finding_shape.py --region us-east-2 --repository inspector-finding-shape \

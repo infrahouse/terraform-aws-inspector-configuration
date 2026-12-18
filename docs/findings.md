@@ -94,8 +94,8 @@ places:
 - the image's entry in `ListCoverage`: `resourceMetadata.ecrImage.inUseCount` and `lastInUseAt`.
 
 One minute after the ECS task started, neither held it (observed on 2026-12-18). The test records the data without
-waiting for it. A separate run, `make test-evidence`, keeps the task running in us-east-2 and waits for it
-([Testing](testing.md#the-in-use-evidence-run)).
+waiting for it. A separate run in us-east-2 keeps the task running, and repeats the check with `--require-in-use` until
+the data arrives or 36 hours pass ([Testing](testing.md#the-in-use-evidence-run)).
 
 ## As the new Security Hub returns them
 
@@ -147,7 +147,8 @@ These options narrow the findings it reads:
 - `--instance-id`: the findings of one EC2 instance;
 - `--repository` and `--image-digest`: the findings of images in one ECR repository, or of one image;
 - `--cve`: the findings of one vulnerability, for the instance and the image;
-- `--require-in-use`: fail unless the image's finding shows the image in use, with an `inUseCount` of 1 or more.
+- `--require-in-use`: fail unless the image's finding shows the image in use, with an `inUseCount` of 1 or more and a
+  `lastInUseAt`.
 
 For example, for one image, once its in-use data should be there:
 

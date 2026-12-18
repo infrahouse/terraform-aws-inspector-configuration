@@ -13,7 +13,9 @@ TESTS=${UNIT_TESTS} tests/test_module.py tests/test_finding_shape.py
 EVIDENCE_REGION ?= us-east-2
 # Where `make test-evidence` writes the evidence. Empty: a new temporary directory, whose path it logs.
 EVIDENCE_DIR ?=
-# How many minutes `make test-evidence` waits for the image's in-use data. 0: it records the data and doesn't wait.
+# How many minutes `make test-evidence` waits for the image's finding to show the image in use, failing at the limit.
+# 0, the default: it records the in-use data and keeps what it made, and the check with --require-in-use, repeated
+# for up to 36 hours, is the wait (docs/testing.md, "The in-use evidence run").
 IN_USE_WAIT ?= 0
 
 define PRINT_HELP_PYSCRIPT
