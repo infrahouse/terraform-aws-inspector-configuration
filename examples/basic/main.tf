@@ -15,5 +15,5 @@ provider "aws" {
 # Amazon Inspector in one account and Region, with the module's defaults: EC2, ECR and Lambda standard scanning on.
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 }

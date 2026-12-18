@@ -14,7 +14,7 @@ In an account where Inspector is already on, import the enabler before you apply
 ```hcl
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 }
 ```
 
@@ -28,7 +28,7 @@ code scanning stays off.
 ```hcl
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 
   enable_lambda_code_scanning = true
 }
@@ -50,7 +50,7 @@ returns to it:
 ```hcl
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 
   enable_ecr_scanning    = false
   enable_lambda_scanning = false
@@ -70,7 +70,7 @@ provider "aws" {
 
 module "inspector_us_east_1" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 
   providers = {
     aws = aws.us_east_1

@@ -45,7 +45,7 @@ provider "aws" {
 
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 }
 
 output "account_id" {
@@ -156,7 +156,7 @@ provider "aws" {
 
 module "inspector_us_east_1" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 
   providers = {
     aws = aws.us_east_1

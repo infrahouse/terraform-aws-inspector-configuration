@@ -21,7 +21,7 @@ A call that sets every input:
 ```hcl
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 
   # Package vulnerabilities and network reachability issues of EC2 instances.
   enable_ec2_scanning = true

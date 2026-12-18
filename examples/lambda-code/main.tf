@@ -15,7 +15,7 @@ provider "aws" {
 # The module's defaults, and Lambda code scanning. It isn't available in every Region: see README.md.
 module "inspector" {
   source  = "registry.infrahouse.com/infrahouse/inspector-configuration/aws"
-  version = "0.1.0"
+  version = "0.2.0"
 
   enable_lambda_code_scanning = true
 }
