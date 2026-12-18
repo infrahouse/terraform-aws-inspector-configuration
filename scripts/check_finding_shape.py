@@ -13,7 +13,8 @@ unless each names:
 
 For an image it also prints Inspector's in-use data, ``inUseCount`` and ``lastInUseAt``: whether
 running containers use the image. Without it the check still passes, unless ``--require-in-use``
-asks for it.
+asks for it: then the image's finding must show the image in use, with an ``inUseCount`` of 1 or more
+and a ``lastInUseAt``.
 
 By default the check takes, for each resource type, the newest finding (by ``firstObservedAt``)
 whose package has a fix: ``fixAvailable`` is ``YES`` or ``PARTIAL``, or, in a finding without
@@ -198,6 +199,22 @@ class FindingShape:
         return None
 
     @property
+    def shows_in_use(self) -> bool:
+        """
+        :return: Whether the finding shows the image in use: an ``inUseCount`` of 1 or more, and a
+            ``lastInUseAt``.
+        """
+        values = {value.label: value for value in self.values}
+        count = values["in use count"].value if "in use count" in values else None
+        last = values["last in use at"] if "last in use at" in values else None
+        return (
+            isinstance(count, int)
+            and count >= 1
+            and last is not None
+            and not last.is_missing
+        )
+
+    @property
     def missing(self) -> List[FieldValue]:
         """
         :return: The required fields the finding lacks, in the order of :py:attr:`values`.
@@ -307,7 +324,7 @@ class FindingShape:
         in use.
 
         :param require_in_use: Whether an image's finding must show the image in use: an
-            ``inUseCount`` of 1 or more.
+            ``inUseCount`` of 1 or more, and a ``lastInUseAt``.
         :raise MissingFieldsError: If it lacks a field; the message names each it lacks.
         :raise NotInUseError: If ``require_in_use`` and the image isn't shown in use.
         """
@@ -316,8 +333,7 @@ class FindingShape:
             lacks = "; ".join(f"{value.label} ({value.path})" for value in missing)
             raise MissingFieldsError(f"The finding {self.finding_arn} lacks: {lacks}")
         if require_in_use and self._resource_type == ECR_IMAGE:
-            count = self.in_use_count
-            if not isinstance(count, int) or count < 1:
+            if not self.shows_in_use:
                 values = {value.label: value.shown for value in self.values}
                 raise NotInUseError(
                     f"The finding {self.finding_arn} doesn't show image "
@@ -684,7 +700,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument(
         "--require-in-use",
         action="store_true",
-        help="Fail unless the image's finding shows the image in use: an inUseCount of 1 or more.",
+        help=(
+            "Fail unless the image's finding shows the image in use: an inUseCount of 1 or more, "
+            "and a lastInUseAt."
+        ),
     )
     args = parser.parse_args(argv)
     exit_codes = []
