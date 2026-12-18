@@ -18,8 +18,9 @@ asks for it.
 By default the check takes, for each resource type, the newest finding (by ``firstObservedAt``)
 whose package has a fix: ``fixAvailable`` is ``YES`` or ``PARTIAL``, or, in a finding without
 ``fixAvailable``, a package names a fixed version. ``--instance-id``, ``--repository``,
-``--image-digest`` and ``--cve`` narrow the findings it reads. A ``fixedInVersion`` that is empty or
-Inspector's marker for a package without a fix, :data:`NO_FIX`, names no fixed version.
+``--image-digest`` and ``--cve`` narrow the findings it reads. A ``fixedInVersion`` names a fixed
+version only if it holds a digit: an empty one, or a marker for a package without a fix such as
+:data:`NO_FIX`, doesn't.
 
 Run it with the credentials of the account to check::
 
@@ -52,7 +53,9 @@ PACKAGE_VULNERABILITY = "PACKAGE_VULNERABILITY"
 ACTIVE = "ACTIVE"
 EC2_INSTANCE = "AWS_EC2_INSTANCE"
 ECR_IMAGE = "AWS_ECR_CONTAINER_IMAGE"
-# What Inspector writes in a package's fixedInVersion when the package has no fix.
+# A marker for a package without a fix. AWS's page on finding details says the console shows "None
+# available" there; the test account's findings had no package without a fix (observed on 2026-12-18).
+# A marker holds no digit, so the check counts it as missing whatever its spelling.
 NO_FIX = "NotAvailable"
 # The values of a finding's fixAvailable that say a package has a fix.
 FIX_AVAILABLE = ("YES", "PARTIAL")
@@ -118,16 +121,19 @@ class FieldValue:
     path: str
     value: Any
     required: bool = True
+    is_version: bool = False
 
     # --- Public properties ---
 
     @property
     def is_missing(self) -> bool:
         """
-        :return: Whether the finding lacks the field: no value, an empty one, or, for a fixed
-            version, Inspector's marker for a package without a fix.
+        :return: Whether the finding lacks the field: no value, an empty one, or, for a version, one
+            that names no version, such as a marker for a package without a fix.
         """
-        return self.value is None or self.value in ("", NO_FIX)
+        if self.value is None or self.value == "":
+            return True
+        return self.is_version and not self.names_a_version(self.value)
 
     @property
     def shown(self) -> str:
@@ -137,6 +143,18 @@ class FieldValue:
         if not self.is_missing:
             return str(self.value)
         return MISSING if self.required else NOT_IN_FINDING
+
+    # --- Public methods ---
+
+    @staticmethod
+    def names_a_version(value: Any) -> bool:
+        """
+        :param value: A ``fixedInVersion``, or any value.
+        :return: Whether it names a version: a text that holds a digit.
+        """
+        return isinstance(value, str) and any(
+            character.isdigit() for character in value
+        )
 
 
 class FindingShape:
@@ -210,7 +228,7 @@ class FindingShape:
             self._field("CVE", "packageVulnerabilityDetails.vulnerabilityId"),
             self._field("package", f"{package}.name"),
             self._field("installed version", f"{package}.version"),
-            self._field("fixed version", f"{package}.fixedInVersion"),
+            self._field("fixed version", f"{package}.fixedInVersion", is_version=True),
         ]
         if self._resource_type == ECR_IMAGE:
             values += [
@@ -341,14 +359,18 @@ class FindingShape:
 
     # --- Private methods ---
 
-    def _field(self, label: str, path: str, required: bool = True) -> FieldValue:
+    def _field(
+        self, label: str, path: str, required: bool = True, is_version: bool = False
+    ) -> FieldValue:
         """
         :param label: The field's label.
         :param path: The member that holds it.
         :param required: Whether the check fails without it.
+        :param is_version: Whether it must name a version.
         :return: The field as the finding has it.
         """
-        return FieldValue(label, path, self.lookup(self._finding, path), required)
+        value = self.lookup(self._finding, path)
+        return FieldValue(label, path, value, required, is_version)
 
     @classmethod
     def _first_package_with_fix(cls, finding: Dict[str, Any]) -> Optional[int]:
@@ -361,7 +383,7 @@ class FindingShape:
             return None
         for index, package in enumerate(packages):
             fixed = package.get("fixedInVersion") if isinstance(package, dict) else None
-            if fixed not in (None, "", NO_FIX):
+            if FieldValue.names_a_version(fixed):
                 return index
         return None
 
