@@ -1,8 +1,9 @@
 """
-Fixtures of the module's test, and its logging.
+Fixtures of the tests, their options, and their logging.
 """
 
 import logging
+import tempfile
 from typing import Any, Iterator
 
 import pytest
@@ -15,6 +16,58 @@ TERRAFORM_ROOT_DIR = "test_data"
 
 # The parent of every logger of the tests: CI's log must show the statuses and settings the test reads.
 setup_logging(logging.getLogger("tests"))
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """
+    The finding-shape test's options.
+
+    :param parser: pytest's parser of the command line.
+    """
+    parser.addoption(
+        "--evidence-dir",
+        action="store",
+        default=None,
+        help=(
+            "Directory the finding-shape test writes its evidence to. By default, a new "
+            "temporary directory, whose path the test logs."
+        ),
+    )
+    parser.addoption(
+        "--in-use-wait",
+        action="store",
+        type=int,
+        default=0,
+        help=(
+            "How many minutes the finding-shape test may wait for Inspector's in-use data of the "
+            "image, after the image's finding. By default 0: it records the data if Inspector has "
+            "it, and doesn't wait."
+        ),
+    )
+
+
+@pytest.fixture(scope="session")
+def evidence_dir(request: pytest.FixtureRequest) -> str:
+    """
+    The directory the finding-shape test writes its evidence to.
+
+    :param request: pytest's request, for ``--evidence-dir``.
+    :return: ``--evidence-dir``, or a new temporary directory.
+    """
+    directory = request.config.getoption("--evidence-dir") or tempfile.mkdtemp(
+        prefix="inspector-finding-shape-"
+    )
+    LOG.info("The finding-shape test writes its evidence to %s", directory)
+    return directory
+
+
+@pytest.fixture(scope="session")
+def in_use_wait(request: pytest.FixtureRequest) -> int:
+    """
+    :param request: pytest's request, for ``--in-use-wait``.
+    :return: How many minutes the finding-shape test may wait for the image's in-use data.
+    """
+    return request.config.getoption("--in-use-wait")
 
 
 @pytest.fixture()

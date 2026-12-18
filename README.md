@@ -69,6 +69,9 @@ It is not for:
   available in every Region ([Region-specific feature availability][insp-regions]).
 - The outputs `account_id` and `resource_types`: the account Inspector is enabled in, and the scan types the module
   enables.
+- A check of what Inspector's findings name, `scripts/check_finding_shape.py`, that you run in your own account. It
+  reads a package vulnerability finding of an EC2 instance and one of an ECR image, and fails unless each names the
+  resource, the CVE, the package, its installed version and the version that fixes it ([Findings][findings]).
 
 ## Quick Start
 
@@ -157,6 +160,8 @@ The documentation is on [GitHub Pages](https://infrahouse.github.io/terraform-aw
 - [Architecture][architecture]: what the module creates, what each scan type changes in the account, what a destroy
   turns off, and where findings go
 - [Configuration][configuration]: every input and output, and the settings outside Terraform
+- [Findings][findings]: what an instance's and an image's finding name, the image's in-use data, what the new Security
+  Hub's copy carries, and how to check a finding in your own account
 - [Examples][examples]: the two examples, and when to use each
 - [Troubleshooting][troubleshooting]: problems, their causes and their fixes
 - [Testing][testing]: what the tests do, and how to run them
@@ -226,6 +231,7 @@ This module is licensed under the Apache License 2.0: see [LICENSE](LICENSE).
 [already-on]: https://infrahouse.github.io/terraform-aws-inspector-configuration/getting-started/#an-account-where-inspector-is-already-on
 [architecture]: https://infrahouse.github.io/terraform-aws-inspector-configuration/architecture/
 [configuration]: https://infrahouse.github.io/terraform-aws-inspector-configuration/configuration/
+[findings]: https://infrahouse.github.io/terraform-aws-inspector-configuration/findings/
 [examples]: https://infrahouse.github.io/terraform-aws-inspector-configuration/examples/
 [troubleshooting]: https://infrahouse.github.io/terraform-aws-inspector-configuration/troubleshooting/
 [testing]: https://infrahouse.github.io/terraform-aws-inspector-configuration/testing/
