@@ -2,11 +2,19 @@
 
 TEST_REGION="us-east-1"
 TEST_ROLE="arn:aws:iam::784892938768:role/inspector-configuration-tester"
-# In this order: the unit tests, which need no AWS, then the module's test. Under -x a failure in the unit tests
-# builds nothing in AWS.
-UNIT_TESTS=tests/test_module_source.py tests/test_architecture_diagram.py tests/test_examples.py \
-	tests/test_install_hooks.py
-TESTS=${UNIT_TESTS} tests/test_module.py
+# In this order: the unit tests, which need no AWS, the module's test, then the finding-shape test. Under -x a
+# failure in the unit tests builds nothing in AWS, and one in the module's test builds nothing for the
+# finding-shape test.
+UNIT_TESTS=tests/test_check_finding_shape.py tests/test_module_source.py tests/test_architecture_diagram.py \
+	tests/test_examples.py tests/test_install_hooks.py
+TESTS=${UNIT_TESTS} tests/test_module.py tests/test_finding_shape.py
+# The Region of `make test-evidence` and `make test-evidence-destroy`. Its kept run leaves Inspector on for up to
+# a day and a half, so it doesn't run in TEST_REGION, where CI's runs would fail on it.
+EVIDENCE_REGION ?= us-east-2
+# Where `make test-evidence` writes the evidence. Empty: a new temporary directory, whose path it logs.
+EVIDENCE_DIR ?=
+# How many minutes `make test-evidence` waits for the image's in-use data. 0: it records the data and doesn't wait.
+IN_USE_WAIT ?= 0
 
 define PRINT_HELP_PYSCRIPT
 import re, sys
@@ -56,6 +64,23 @@ test-clean:  ## Run the tests and destroy resources
 		--test-role-arn=${TEST_ROLE} \
 		${TESTS}
 
+# Run it in a clone and a virtualenv of its own: a second run there would read the kept run's Terraform state.
+.PHONY: test-evidence
+test-evidence:  ## Run the finding-shape test in EVIDENCE_REGION and keep what it made, for the in-use data
+	pytest -xvvs \
+		--aws-region=${EVIDENCE_REGION} \
+		--test-role-arn=${TEST_ROLE} \
+		--keep-after \
+		--in-use-wait=${IN_USE_WAIT} \
+		$(if ${EVIDENCE_DIR},--evidence-dir=${EVIDENCE_DIR}) \
+		tests/test_check_finding_shape.py tests/test_finding_shape.py
+
+.PHONY: test-evidence-destroy
+test-evidence-destroy:  ## Destroy what make test-evidence kept, and check that EVIDENCE_REGION is empty
+	python -m tests.destroy_kept_run \
+		--aws-region=${EVIDENCE_REGION} \
+		--test-role-arn=${TEST_ROLE}
+
 .PHONY: bootstrap
 bootstrap: install-hooks ## bootstrap the development environment
 	pip install -U "pip ~= 25.2"
@@ -74,7 +99,7 @@ fmt: format
 format:  ## Use terraform fmt to format all files in the repo
 	@echo "Formatting terraform files"
 	terraform fmt -recursive
-	black tests docs/assets
+	black tests scripts docs/assets
 
 .PHONY: docs
 docs: ## Build the documentation site into site/, failing on any warning
@@ -83,7 +108,7 @@ docs: ## Build the documentation site into site/, failing on any warning
 .PHONY: lint
 lint:  ## Lint the module
 	@echo "Check code style"
-	black --check tests docs/assets
+	black --check tests scripts docs/assets
 	terraform fmt -check -recursive
 	python docs/assets/architecture.py --check
 
