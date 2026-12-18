@@ -123,6 +123,9 @@ The module sends no notification and creates no EventBridge rule. Inspector send
   ([Integration with AWS Security Hub CSPM][insp-securityhub]).
 - **The new AWS Security Hub.** It receives findings from Inspector, in OCSF ([What is AWS Security Hub?][sh-what-is]).
 
+[Findings](findings.md) shows what a finding of an EC2 instance and one of an ECR image name, as Inspector's API and the
+new Security Hub returned them in InfraHouse's test, and how to check a finding in your own account.
+
 [provider-enabler]: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/inspector2/enabler.go
 [insp-activate]: https://docs.aws.amazon.com/inspector/latest/user/activate-scans.html
 [insp-deactivate]: https://docs.aws.amazon.com/inspector/latest/user/deactivate-scans.html

@@ -71,6 +71,8 @@ Inspector charges for what it scans ([Amazon Inspector pricing][insp-pricing]).
 - [Architecture](architecture.md): what the module creates, what each scan type changes in the account, what a destroy
   turns off, and where findings go.
 - [Configuration](configuration.md): every input and output, what fails at plan, and the settings outside Terraform.
+- [Findings](findings.md): what an instance's and an image's finding name, and how to check a finding in your own
+  account.
 - [Examples](examples.md): the two examples, and when to use each.
 - [Troubleshooting](troubleshooting.md): problems, their causes and their fixes.
 - [Testing](testing.md): what the tests do, and how to run them.
