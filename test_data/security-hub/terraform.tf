@@ -3,8 +3,9 @@ terraform {
 
   required_providers {
     aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.8"
+      source = "hashicorp/aws"
+      # aws_securityhub_account_v2 came in 6.43.0.
+      version = "~> 6.43"
     }
   }
 }
